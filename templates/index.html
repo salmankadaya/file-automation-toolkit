@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Management Automation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .step {
+            margin-bottom: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+        }
+
+        .step h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-right: 10px;
+            margin-top: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .btn-warning:hover {
+            background: #e0a800;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .preview-box {
+            margin-top: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            border: 2px solid #667eea;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .preview-box h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .file-item {
+            padding: 10px;
+            margin-bottom: 8px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .file-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .file-info {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .operation-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .operation-card {
+            padding: 20px;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .operation-card:hover {
+            border-color: #667eea;
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .operation-card.selected {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .operation-card h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .operation-card p {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .path-display {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-family: monospace;
+            word-break: break-all;
+        }
+
+        /* Directory Browser Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 15px;
+            width: 80%;
+            max-width: 800px;
+            max-height: 80vh;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideDown 0.3s;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px 15px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 1.5em;
+        }
+
+        .close {
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .close:hover {
+            transform: scale(1.2);
+        }
+
+        .modal-body {
+            padding: 20px;
+            max-height: 50vh;
+            overflow-y: auto;
+        }
+
+        .modal-footer {
+            padding: 15px 20px;
+            border-top: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .current-path-display {
+            background: #f8f9fa;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-family: monospace;
+            font-size: 0.9em;
+            word-break: break-all;
+            border: 2px solid #667eea;
+        }
+
+        .drives-section {
+            margin-bottom: 20px;
+        }
+
+        .drives-section h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .drive-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .drive-btn {
+            padding: 8px 16px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .drive-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .directory-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .directory-item {
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .directory-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .directory-item.inaccessible {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .directory-item.inaccessible:hover {
+            transform: none;
+        }
+
+        .directory-icon {
+            font-size: 1.2em;
+        }
+
+        .directory-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 0.9em;
+        }
+
+        .input-with-button {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .input-with-button input {
+            flex: 1;
+        }
+
+        .input-with-button button {
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🗂️ File Management Automation</h1>
+            <p>Automate your boring file management tasks with ease</p>
+        </div>
+
+        <div class="content">
+            <!-- Step 1: Select Operation -->
+            <div class="step">
+                <h2>Step 1: Select Operation</h2>
+                <div class="operation-cards">
+                    <div class="operation-card" onclick="selectOperation('rename')">
+                        <h3>📝 Rename Files</h3>
+                        <p>Add sequential numbering to files</p>
+                    </div>
+                    <div class="operation-card" onclick="selectOperation('archive')">
+                        <h3>📦 Archive Files</h3>
+                        <p>Move old files to archive folder</p>
+                    </div>
+                    <div class="operation-card" onclick="selectOperation('delete')">
+                        <h3>🗑️ Delete Files</h3>
+                        <p>Permanently delete old files</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: Configure Options -->
+            <div class="step" id="optionsStep" style="display: none;">
+                <h2>Step 2: Configure Options</h2>
+                
+                <div class="form-group">
+                    <label for="directory">📁 Select Directory:</label>
+                    <div class="input-with-button">
+                        <input type="text" id="directory" placeholder="Enter directory path (e.g., C:\Users\YourName\Documents)">
+                        <button class="btn btn-primary btn-small" onclick="openDirectoryBrowser()">
+                            📂 Browse
+                        </button>
+                    </div>
+                    <small style="color: #666; display: block; margin-top: 5px;">
+                        Type a path or click Browse to select a directory
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label for="namePattern">🔍 File Name Pattern (optional):</label>
+                    <input type="text" id="namePattern" placeholder="e.g., report, .pdf, 2023">
+                    <small style="color: #666; display: block; margin-top: 5px;">
+                        Leave empty to match all files, or enter text to filter by filename
+                    </small>
+                </div>
+
+                <div class="form-group hidden" id="customNameGroup">
+                    <label for="customName">✏️ New File Name (optional):</label>
+                    <input type="text" id="customName" placeholder="e.g., photo, document, file">
+                    <small style="color: #666; display: block; margin-top: 5px;">
+                        Files will be renamed as: [name]_001, [name]_002, etc. Leave empty to keep original names
+                    </small>
+                </div>
+
+                <div class="form-group" id="ageDaysGroup">
+                    <label for="ageDays">📅 Minimum File Age (days):</label>
+                    <input type="number" id="ageDays" value="0" min="0">
+                    <small style="color: #666; display: block; margin-top: 5px;">
+                        Only process files older than this many days
+                    </small>
+                </div>
+
+                <div class="form-group hidden" id="startNumberGroup">
+                    <label for="startNumber">🔢 Start Numbering From (optional):</label>
+                    <input type="number" id="startNumber" value="1" min="1">
+                    <small style="color: #666; display: block; margin-top: 5px;">
+                        Starting number for sequential naming
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label style="display: flex; align-items: center; cursor: pointer;">
+                        <input type="checkbox" id="deepScan" style="margin-right: 10px; width: auto; cursor: pointer;">
+                        <span>🔍 Deep Scan (Include all subdirectories)</span>
+                    </label>
+                    <small style="color: #666; display: block; margin-top: 5px; margin-left: 30px;">
+                        When enabled, scans all files in subdirectories recursively
+                    </small>
+                </div>
+
+                <button class="btn btn-primary" onclick="previewFiles()">
+                    👁️ Preview Files
+                </button>
+            </div>
+
+            <!-- Step 3: Preview and Execute -->
+            <div class="step hidden" id="previewStep">
+                <h2>Step 3: Preview and Execute</h2>
+                
+                <div id="alertBox"></div>
+                
+                <div class="preview-box" id="previewBox">
+                    <h3>Files to be processed:</h3>
+                    <div id="fileList"></div>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <button class="btn btn-success" id="executeBtn" onclick="executeOperation()">
+                        ✅ Execute Operation
+                    </button>
+                    <button class="btn btn-warning" onclick="resetForm()">
+                        🔄 Start Over
+                    </button>
+                </div>
+            </div>
+
+            <!-- Results -->
+            <div class="step hidden" id="resultsStep">
+                <h2>✨ Results</h2>
+                <div id="resultsBox"></div>
+                <button class="btn btn-primary" onclick="resetForm()">
+                    🔄 Perform Another Operation
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Directory Browser Modal -->
+    <div id="directoryBrowserModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📂 Browse Directories</h2>
+                <span class="close" onclick="closeDirectoryBrowser()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="current-path-display" id="browserCurrentPath">
+                    Loading...
+                </div>
+
+                <div id="drivesSection" class="drives-section" style="display: none;">
+                    <h4>💾 Available Drives:</h4>
+                    <div class="drive-buttons" id="drivesList"></div>
+                </div>
+
+                <div>
+                    <h4 style="color: #667eea; margin-bottom: 10px;">📁 Folders:</h4>
+                    <ul class="directory-list" id="directoryList">
+                        <li style="text-align: center; color: #666;">Loading directories...</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-warning btn-small" onclick="navigateToParent()">
+                    ⬆️ Parent Folder
+                </button>
+                <button class="btn btn-success btn-small" onclick="selectCurrentDirectory()">
+                    ✅ Select This Folder
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedOperation = null;
+        let previewedFiles = [];
+        let currentBrowserPath = '';
+
+        function selectOperation(operation) {
+            selectedOperation = operation;
+            
+            // Update UI
+            document.querySelectorAll('.operation-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            event.target.closest('.operation-card').classList.add('selected');
+            
+            // Show options step
+            document.getElementById('optionsStep').style.display = 'block';
+            
+            // Configure options based on operation
+            const ageDaysInput = document.getElementById('ageDays');
+            const ageDaysGroup = document.getElementById('ageDaysGroup');
+            const startNumberGroup = document.getElementById('startNumberGroup');
+            const customNameGroup = document.getElementById('customNameGroup');
+            
+            if (operation === 'rename') {
+                // For rename: hide age, show custom name and start number
+                ageDaysGroup.classList.add('hidden');
+                customNameGroup.classList.remove('hidden');
+                startNumberGroup.classList.remove('hidden');
+                ageDaysInput.value = 0;
+            } else if (operation === 'archive') {
+                // For archive: show age, hide custom name and start number
+                ageDaysGroup.classList.remove('hidden');
+                customNameGroup.classList.add('hidden');
+                startNumberGroup.classList.add('hidden');
+                ageDaysInput.value = 180;
+            } else if (operation === 'delete') {
+                // For delete: show age, hide custom name and start number
+                ageDaysGroup.classList.remove('hidden');
+                customNameGroup.classList.add('hidden');
+                startNumberGroup.classList.add('hidden');
+                ageDaysInput.value = 365;
+            }
+            
+            // Hide preview and results
+            document.getElementById('previewStep').classList.add('hidden');
+            document.getElementById('resultsStep').classList.add('hidden');
+        }
+
+        async function previewFiles() {
+            const directory = document.getElementById('directory').value.trim();
+            const namePattern = document.getElementById('namePattern').value.trim();
+            const ageDays = document.getElementById('ageDays').value;
+            const deepScan = document.getElementById('deepScan').checked;
+            
+            if (!directory) {
+                showAlert('Please enter a directory path', 'error');
+                return;
+            }
+            
+            if (!selectedOperation) {
+                showAlert('Please select an operation first', 'error');
+                return;
+            }
+            
+            showAlert(deepScan ? 'Scanning all subdirectories...' : 'Loading files...', 'warning');
+            
+            try {
+                // Parse age_days with proper default
+                let ageDaysValue = parseInt(ageDays);
+                if (isNaN(ageDaysValue) || ageDaysValue < 0) {
+                    ageDaysValue = 0;
+                }
+                
+                const response = await fetch('/api/preview-files', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        directory: directory,
+                        operation: selectedOperation,
+                        name_pattern: namePattern,
+                        age_days: ageDaysValue,
+                        deep_scan: deepScan
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    showAlert(data.error || 'Failed to load files', 'error');
+                    return;
+                }
+                
+                previewedFiles = data.files;
+                displayPreview(data);
+                
+            } catch (error) {
+                showAlert('Error: ' + error.message, 'error');
+            }
+        }
+
+        function displayPreview(data) {
+            const previewStep = document.getElementById('previewStep');
+            const fileList = document.getElementById('fileList');
+            
+            if (data.count === 0) {
+                showAlert('No files match the specified criteria', 'warning');
+                fileList.innerHTML = '<p style="color: #666;">No files found</p>';
+                previewStep.classList.remove('hidden');
+                document.getElementById('executeBtn').disabled = true;
+                return;
+            }
+            
+            let html = `<p style="margin-bottom: 15px;"><strong>Found ${data.count} file(s)</strong></p>`;
+            
+            data.files.forEach(file => {
+                // Show relative path if deep scan is enabled
+                const displayPath = data.deep_scan ? file.path : file.name;
+                html += `
+                    <div class="file-item">
+                        <div style="width: 100%;">
+                            <div class="file-name">${file.name}</div>
+                            ${data.deep_scan ? `<div style="font-size: 0.85em; color: #888; margin-top: 3px;">📁 ${file.path}</div>` : ''}
+                            <div class="file-info">
+                                Size: ${file.size_mb} MB | 
+                                Modified: ${file.modified} | 
+                                Age: ${file.age_days} days
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            fileList.innerHTML = html;
+            previewStep.classList.remove('hidden');
+            document.getElementById('executeBtn').disabled = false;
+            clearAlert();
+        }
+
+        async function executeOperation() {
+            const directory = document.getElementById('directory').value.trim();
+            const namePattern = document.getElementById('namePattern').value.trim();
+            const ageDays = document.getElementById('ageDays').value;
+            const startNumber = document.getElementById('startNumber').value;
+            const customName = document.getElementById('customName').value.trim();
+            const deepScan = document.getElementById('deepScan').checked;
+            
+            if (previewedFiles.length === 0) {
+                showAlert('No files to process', 'error');
+                return;
+            }
+            
+            const confirmMsg = selectedOperation === 'delete' 
+                ? `⚠️ WARNING: This will PERMANENTLY DELETE ${previewedFiles.length} file(s)${deepScan ? ' from all subdirectories' : ''}. This cannot be undone!\n\nAre you sure?`
+                : `Are you sure you want to ${selectedOperation} ${previewedFiles.length} file(s)${deepScan ? ' from all subdirectories' : ''}?`;
+            
+            if (!confirm(confirmMsg)) {
+                return;
+            }
+            
+            showAlert('Processing files...', 'warning');
+            document.getElementById('executeBtn').disabled = true;
+            
+            try {
+                // Parse values with proper defaults
+                let ageDaysValue = parseInt(ageDays);
+                if (isNaN(ageDaysValue) || ageDaysValue < 0) {
+                    ageDaysValue = 0;
+                }
+                
+                let startNumberValue = parseInt(startNumber);
+                if (isNaN(startNumberValue) || startNumberValue < 1) {
+                    startNumberValue = 1;
+                }
+                
+                let endpoint = '';
+                let payload = {
+                    directory: directory,
+                    name_pattern: namePattern,
+                    age_days: ageDaysValue,
+                    deep_scan: deepScan
+                };
+                
+                if (selectedOperation === 'rename') {
+                    endpoint = '/api/rename-files';
+                    payload.start_number = startNumberValue;
+                    payload.custom_name = customName;
+                } else if (selectedOperation === 'archive') {
+                    endpoint = '/api/archive-files';
+                } else if (selectedOperation === 'delete') {
+                    endpoint = '/api/delete-files';
+                }
+                
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    showAlert(data.error || 'Operation failed', 'error');
+                    document.getElementById('executeBtn').disabled = false;
+                    return;
+                }
+                
+                displayResults(data);
+                
+            } catch (error) {
+                showAlert('Error: ' + error.message, 'error');
+                document.getElementById('executeBtn').disabled = false;
+            }
+        }
+
+        function displayResults(data) {
+            const resultsStep = document.getElementById('resultsStep');
+            const resultsBox = document.getElementById('resultsBox');
+            
+            let html = `<div class="alert alert-success">
+                <h3>✅ Operation completed successfully!</h3>
+                <p><strong>${data.count}</strong> file(s) processed</p>
+            </div>`;
+            
+            if (selectedOperation === 'rename' && data.renamed) {
+                html += '<h4>Renamed Files:</h4>';
+                data.renamed.forEach(file => {
+                    html += `<div class="file-item">
+                        <div>
+                            <div class="file-name">${file.old_name} → ${file.new_name}</div>
+                        </div>
+                    </div>`;
+                });
+            } else if (selectedOperation === 'archive' && data.archived) {
+                html += `<p><strong>Archive Directory:</strong> ${data.archive_directory}</p>`;
+                html += '<h4>Archived Files:</h4>';
+                data.archived.forEach(file => {
+                    html += `<div class="file-item">
+                        <div class="file-name">${file.name}</div>
+                    </div>`;
+                });
+            } else if (selectedOperation === 'delete' && data.deleted) {
+                html += `<p><strong>Total Space Freed:</strong> ${data.total_size_mb} MB</p>`;
+                html += '<h4>Deleted Files:</h4>';
+                data.deleted.forEach(file => {
+                    html += `<div class="file-item">
+                        <div>
+                            <div class="file-name">${file.name}</div>
+                            <div class="file-info">Size: ${file.size_mb} MB</div>
+                        </div>
+                    </div>`;
+                });
+            }
+            
+            if (data.errors && data.errors.length > 0) {
+                html += '<div class="alert alert-error"><h4>Errors:</h4>';
+                data.errors.forEach(error => {
+                    html += `<p>${error.file}: ${error.error}</p>`;
+                });
+                html += '</div>';
+            }
+            
+            resultsBox.innerHTML = html;
+            resultsStep.classList.remove('hidden');
+            document.getElementById('previewStep').classList.add('hidden');
+        }
+
+        function showAlert(message, type) {
+            const alertBox = document.getElementById('alertBox');
+            alertBox.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+        }
+
+        function clearAlert() {
+            document.getElementById('alertBox').innerHTML = '';
+        }
+
+        function resetForm() {
+            selectedOperation = null;
+            previewedFiles = [];
+            
+            document.querySelectorAll('.operation-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            document.getElementById('directory').value = '';
+            document.getElementById('namePattern').value = '';
+            document.getElementById('ageDays').value = 0;
+            document.getElementById('startNumber').value = 1;
+            document.getElementById('customName').value = '';
+            document.getElementById('deepScan').checked = false;
+            
+            document.getElementById('optionsStep').style.display = 'none';
+            document.getElementById('previewStep').classList.add('hidden');
+            document.getElementById('resultsStep').classList.add('hidden');
+            
+            clearAlert();
+        }
+
+        // Directory Browser Functions
+        async function openDirectoryBrowser() {
+            const currentPath = document.getElementById('directory').value.trim();
+            const startPath = currentPath || getDefaultPath();
+            
+            currentBrowserPath = startPath;
+            document.getElementById('directoryBrowserModal').style.display = 'block';
+            await loadDirectories(startPath);
+        }
+
+        function closeDirectoryBrowser() {
+            document.getElementById('directoryBrowserModal').style.display = 'none';
+        }
+
+        function getDefaultPath() {
+            // Try to detect OS and return appropriate default path
+            const userAgent = navigator.userAgent.toLowerCase();
+            if (userAgent.indexOf('win') !== -1) {
+                return 'C:\\Users';
+            } else if (userAgent.indexOf('mac') !== -1) {
+                return '/Users';
+            } else {
+                return '/home';
+            }
+        }
+
+        async function loadDirectories(path) {
+            try {
+                const response = await fetch('/api/browse-directory', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ path: path })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    document.getElementById('directoryList').innerHTML = 
+                        `<li style="color: #dc3545; text-align: center;">Error: ${data.error}</li>`;
+                    return;
+                }
+
+                currentBrowserPath = data.current_path;
+                document.getElementById('browserCurrentPath').textContent = data.current_path;
+
+                // Display drives (Windows only)
+                if (data.drives && data.drives.length > 0) {
+                    const drivesSection = document.getElementById('drivesSection');
+                    const drivesList = document.getElementById('drivesList');
+                    drivesSection.style.display = 'block';
+                    
+                    drivesList.innerHTML = '';
+                    data.drives.forEach(drive => {
+                        const btn = document.createElement('button');
+                        btn.className = 'drive-btn';
+                        btn.textContent = drive.name;
+                        btn.onclick = () => loadDirectories(drive.path);
+                        drivesList.appendChild(btn);
+                    });
+                } else {
+                    document.getElementById('drivesSection').style.display = 'none';
+                }
+
+                // Display directories
+                const directoryList = document.getElementById('directoryList');
+                
+                if (data.directories.length === 0) {
+                    directoryList.innerHTML = '<li style="text-align: center; color: #666;">No subdirectories found</li>';
+                } else {
+                    directoryList.innerHTML = '';
+                    data.directories.forEach(dir => {
+                        const li = document.createElement('li');
+                        li.className = 'directory-item' + (dir.accessible === false ? ' inaccessible' : '');
+                        
+                        const icon = document.createElement('span');
+                        icon.className = 'directory-icon';
+                        icon.textContent = dir.accessible === false ? '🔒' : '📁';
+                        
+                        const name = document.createElement('span');
+                        name.className = 'directory-name';
+                        name.textContent = dir.name;
+                        
+                        li.appendChild(icon);
+                        li.appendChild(name);
+                        
+                        if (dir.accessible !== false) {
+                            li.onclick = () => loadDirectories(dir.path);
+                        }
+                        
+                        directoryList.appendChild(li);
+                    });
+                }
+            } catch (error) {
+                document.getElementById('directoryList').innerHTML = 
+                    `<li style="color: #dc3545; text-align: center;">Error: ${error.message}</li>`;
+            }
+        }
+
+        async function navigateToParent() {
+            try {
+                const response = await fetch('/api/browse-directory', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ path: currentBrowserPath })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.parent_path) {
+                    await loadDirectories(data.parent_path);
+                } else {
+                    alert('Already at root directory');
+                }
+            } catch (error) {
+                alert('Error navigating to parent: ' + error.message);
+            }
+        }
+
+        function selectCurrentDirectory() {
+            document.getElementById('directory').value = currentBrowserPath;
+            closeDirectoryBrowser();
+        }
+
+        // Close modal when clicking outside of it
+        window.onclick = function(event) {
+            const modal = document.getElementById('directoryBrowserModal');
+            if (event.target === modal) {
+                closeDirectoryBrowser();
+            }
+        }
+    </script>
+</body>
+</html>
